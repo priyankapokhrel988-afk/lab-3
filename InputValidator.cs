@@ -6,29 +6,89 @@ using System.Text.RegularExpressions;
 /// </summary>
 public static class InputValidator
 {
-    // ------------------------------------------------------------ Task 2
+
     public static int ReadIntInRange(string prompt, int min, int max)
     {
-        // TODO (Task 2): this version crashes on "abc" and accepts any number
-        Console.Write(prompt);
-        return Convert.ToInt32(Console.ReadLine());
+        while (true)
+        {
+            Console.Write(prompt);
+            string input = Console.ReadLine() ?? "";
+            input = input.Trim();
+
+            int value;
+
+            if (!int.TryParse(input, out value))
+            {
+                ConsoleUI.ShowError("Please enter a whole number.");
+            }
+            else if (value < min || value > max)
+            {
+                ConsoleUI.ShowError("Please enter a number from " + min + " to " + max + ".");
+            }
+            else
+            {
+                return value;
+            }
+        }
     }
 
-    public static string ReadTag(string prompt)
+
+    
+
+public static string ReadTag(string prompt)
     {
-        // TODO (Task 2): this version accepts anything, even an empty tag
-        Console.Write(prompt);
-        return Console.ReadLine();
+        while (true)
+        {
+            Console.Write(prompt);
+            string tag = (Console.ReadLine() ?? "").Trim();
+
+            if (string.IsNullOrEmpty(tag))
+            {
+                ConsoleUI.ShowError("Tag cannot be empty.");
+            }
+            else if (tag.Length < 3 || tag.Length > 15)
+            {
+                ConsoleUI.ShowError("Tag must be between 3 and 15 characters.");
+            }
+            else if (!Regex.IsMatch(tag, "^[A-Za-z0-9_]+$"))
+            {
+                ConsoleUI.ShowError("Tag can only contain letters, numbers and underscores.");
+            }
+            else
+            {
+                return tag;
+            }
+        }
     }
 
-    public static string ReadEmail(string prompt)
+
+    
+public static string ReadEmail(string prompt)
+{
+    while (true)
     {
-        // TODO (Task 2): this version accepts anything, even "ram@"
         Console.Write(prompt);
-        return Console.ReadLine();
-    }
+        string email = (Console.ReadLine() ?? "").Trim();
 
-    // ------------------------------------------------------------ Given
+        if (string.IsNullOrEmpty(email))
+        {
+            ConsoleUI.ShowError("Email cannot be empty.");
+        }
+        else if (email.Length > 50)
+        {
+            ConsoleUI.ShowError("Email must be 50 characters or fewer.");
+        }
+        else if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        {
+            ConsoleUI.ShowError("Please enter a valid email address.");
+        }
+        else
+        {
+            return email;
+        }
+    }
+}
+
     public static int ReadMenuChoice(int maxOption)
     {
         return ReadIntInRange("Choose an option (0-" + maxOption + "): ", 0, maxOption);
