@@ -45,50 +45,50 @@ public class TournamentApp
         ConsoleUI.ShowSuccess("Goodbye!");
     }
 
-    
-private void ShowRegistrationsMenu()
-{
-    bool back = false;
 
-    while (!back)
+    private void ShowRegistrationsMenu()
     {
-        ConsoleUI.ShowHeader("Main Menu > Registrations");
+        bool back = false;
 
-        ConsoleUI.ShowMenu(new string[]
+        while (!back)
         {
+            ConsoleUI.ShowHeader("Main Menu > Registrations");
+
+            ConsoleUI.ShowMenu(new string[]
+            {
             "1. Register an entrant",
             "2. View all entrants",
             "3. Change an entrant's tier",
             "4. Withdraw an entrant",
             "0. Back to Main Menu"
-        });
+            });
 
-        int choice = InputValidator.ReadMenuChoice(4);
+            int choice = InputValidator.ReadMenuChoice(4);
 
-        switch (choice)
-        {
-            case 1:
-                RegisterEntrant();
-                break;
+            switch (choice)
+            {
+                case 1:
+                    RegisterEntrant();
+                    break;
 
-            case 2:
-                ViewAllEntrants();
-                break;
+                case 2:
+                    ViewAllEntrants();
+                    break;
 
-            case 3:
-                ChangeTier();
-                break;
+                case 3:
+                    ChangeTier();
+                    break;
 
-            case 4:
-                WithdrawEntrant();
-                break;
+                case 4:
+                    WithdrawEntrant();
+                    break;
 
-            case 0:
-                back = true;
-                break;
+                case 0:
+                    back = true;
+                    break;
+            }
         }
     }
-}
 
     private void ShowReportsMenu()
     {
@@ -232,11 +232,43 @@ private void ShowRegistrationsMenu()
         ConsoleUI.Pause();
     }
 
-    // ------------------------------------------------------------ Task 5
+
     private void WithdrawEntrant()
     {
-        // TODO (Task 5)
-        ConsoleUI.ShowWarning("Withdrawing is not built yet (Task 5).");
+        ConsoleUI.ShowHeader("Main Menu > Registrations > Withdraw an entrant");
+
+        // Read the entrant's tag
+        string tag = InputValidator.ReadTag("Tag to withdraw: ");
+
+        // Find the entrant
+        Entrant entrant = manager.FindByTag(tag);
+
+        if (entrant == null)
+        {
+            ConsoleUI.ShowError("No entrant with the tag " + tag + ".");
+            ConsoleUI.Pause();
+            return;
+        }
+
+        // Display entrant details
+        ConsoleUI.ShowEntrantTable(new List<Entrant> { entrant });
+
+        // Ask for confirmation
+        bool confirm = InputValidator.ReadYesNo(
+            "Withdraw " + entrant.Tag + " from the tournament? This cannot be undone."
+        );
+
+        if (confirm)
+        {
+            manager.Withdraw(entrant.Tag);
+
+            ConsoleUI.ShowSuccess(entrant.Tag + " has been withdrawn.");
+        }
+        else
+        {
+            ConsoleUI.ShowWarning("Withdrawal cancelled.");
+        }
+
         ConsoleUI.Pause();
     }
 }
